@@ -1,6 +1,6 @@
 # CubeMX 配置与引脚表
 
-> 本仓库不含 `.ioc` 和 HAL 库，请用 CubeMX 生成工程后把 `Core/Inc`、`Core/Src` 应用代码复制进去。下面是代码默认假设的资源配置，板子不同请统一修改代码和 CubeMX。
+> 本仓库不含 `.ioc` 和 HAL 库，请用 CubeMX 生成工程后再把本仓库的应用代码合并进去。下面是代码默认假设的资源配置，板子不同请统一修改代码和 CubeMX。
 
 ## 1. 芯片与时钟
 
@@ -54,9 +54,12 @@
 ## 4. 生成工程后的文件对应关系
 
 - 保留 CubeMX 生成的 `Drivers/`、启动文件 `startup_stm32h743xx.s`、链接脚本、`system_stm32h7xx.c`、`stm32h7xx_it.c`、`stm32h7xx_hal_msp.c`。
-- 把本仓库 `Core/Inc`、`Core/Src` 的文件复制到生成工程对应目录；如果 CubeMX 也生成了 `main.c`，用本仓库的覆盖。
+- 复制本仓库其余 `Core/Inc`、`Core/Src` 驱动文件；**不要直接覆盖 CubeMX 的 `main.c`**。CubeMX 的 `main.c` 里有全局外设句柄定义（`hi2c1`、`huart1`、`htim2`、`htim3`、`htim4`）和 `MX_GPIO_Init()`、`MX_I2C1_Init()`、`MX_USART1_UART_Init()`、`MX_TIM2_Init()` 等初始化函数，`stm32h7xx_it.c` 和 MSP 文件依赖这些符号。
+- 正确做法：把本仓库 `main.c` 里的 `System_Init()`、`Sensor_Task()`、`Control_Task()`、`Display_Task()`、`Bluetooth_Task()`、`Mode_Switch()` 和 `while (1)` 主循环合并到 CubeMX 的 `main.c`，并在 `SystemClock_Config()` 和所有 `MX_*_Init()` 之后调用 `System_Init()`。
+- 如果偏好使用本仓库的 `main.c` 作为主文件，就要把 CubeMX 生成的全局句柄定义和 `MX_*_Init()` 函数原样复制进去，否则会出现 `undefined reference to hi2c1 / huart1 / htim2` 等链接错误。
+- 复制本仓库 `Core/Inc/main.h` 前先备份 CubeMX 原 `main.h`：如果原 `main.c` 或 MSP 文件引用了 CubeMX 自动生成的引脚标签宏（如 `LED_Pin`），需要把这些宏补到新 `main.h` 或改成直接使用 `GPIO_PIN_x`。
 - CubeMX 生成的 `stm32h7xx_hal_msp.c` 会初始化 I2C/USART/TIM 的底层引脚；不要在应用代码里重复初始化同一外设的 MSP。
-- 若 CubeMX 配置了 `HAL_UART_RxCpltCallback` 或其他回调，请确保整个工程只保留一份定义（本仓库的 `bluetooth.c` 里有一份弱回调覆盖）。
+- 若 CubeMX 配置了 `HAL_UART_RxCpltCallback` 或其他回调，请确保整个工程只保留一份定义（本仓库的 `bluetooth.c` 里有一份回调定义）。
 
 ## 5. 上电调试顺序
 

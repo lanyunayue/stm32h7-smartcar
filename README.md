@@ -4,7 +4,7 @@
 >
 > - 这是一个**学习型软件框架 / 代码骨架**，不是已经完成并上板验证的实车项目。
 > - 本仓库**不包含** STM32CubeMX `.ioc`、HAL/CMSIS 库、启动文件、链接脚本和 Keil/CMake 工程，clone 后不能直接编译烧录。
-> - 使用方式：按 [docs/cubemx_setup.md](docs/cubemx_setup.md) 用 CubeMX 生成一个 STM32H743VIT6 工程，再把本仓库的 `Core/Inc` 和 `Core/Src` 复制进去编译。
+> - 使用方式：按 [docs/cubemx_setup.md](docs/cubemx_setup.md) 用 CubeMX 生成一个 STM32H743VIT6 工程，保留 CubeMX 生成的外设句柄定义、`MX_*_Init()` 和 `stm32h7xx_hal_msp.c`，再把本仓库的驱动文件和应用主循环合并进去（不要直接覆盖 CubeMX 的 `main.c`）。
 > - 应用层源码已补齐：主循环调度、PID、卡尔曼滤波、MPU6050、电机、超声波、OLED、蓝牙、编码器和五路红外循迹。驱动层按 STM32 HAL 编写，**尚未在实物板上验证**。
 > - 旧版 README 里没有仓库证据的实测指标和获奖描述（如 1kHz 姿态输出、±5mm 循迹精度、2m/s、校级二等奖、全部硬件制作等）已移除；仓库里也没有 `Hardware/` 目录。
 > - `smart-car-hardware` 是另一份 **STM32F103C8T6 硬件方案笔记**，不是本 H7 工程的配套主板。
@@ -64,7 +64,7 @@ stm32h7-smartcar/
 
 1. 新建 STM32H743VIT6 工程，按 [docs/cubemx_setup.md](docs/cubemx_setup.md) 配置时钟、I2C1、USART1、TIM2 PWM、TIM3/TIM4 编码器模式和 GPIO。
 2. 生成 Keil MDK 或 CMake 工程。
-3. 用本仓库的 `Core/Inc`、`Core/Src` 覆盖生成工程中的同名应用文件（不要删除 CubeMX 生成的 HAL 驱动、启动文件和系统文件）。
+3. 保留 CubeMX 生成的 `main.c` 中的全局外设句柄（`hi2c1`/`huart1`/`htim2~4`）、`MX_*_Init()` 和 `stm32h7xx_hal_msp.c`；把本仓库 `Core/Inc`、`Core/Src` 里的驱动文件复制过去，并把本仓库 `main.c` 中的 `System_Init()`、任务函数、`Mode_Switch()` 和主循环合并到 CubeMX 的 `main.c` 中（不要整文件覆盖 `main.c`，否则 `stm32h7xx_it.c` 会链接不到 `htim*`/`huart1`）。
 4. 编译前核对：板子 HSE 晶振频率（`main.c` 里的 `SystemClock_Config()` 按 **25MHz HSE** 写，若实际是 8MHz 请用 CubeMX 重新生成时钟配置）、电机 PWM 周期、编码器每转脉冲数和轮径宏。
 5. 先不接电机，烧录后确认 OLED、MPU6050、串口正常，再逐步接电机调试。
 
