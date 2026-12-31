@@ -1,8 +1,6 @@
-/*
+/**
  * @file main.h
- * @brief STM32H7 智能车主程序头文件
- * @author 巫伟鑫
- * @date 2024-08-12
+ * @brief STM32H7 智能车全局状态与公共声明
  */
 
 #ifndef __MAIN_H
@@ -19,44 +17,37 @@ extern "C" {
 #include <string.h>
 #include <math.h>
 
-/* ========== 系统配置 ========== */
-#define SYSTEM_CLOCK_FREQ     480000000U   // 系统时钟 480MHz
-#define SYSTICK_FREQ          1000U         // 滴答定时器 1kHz
+#define SYSTEM_CLOCK_FREQ     480000000U
+#define SYSTICK_FREQ          1000U
 
-/* ========== 运行模式定义 ========== */
 typedef enum {
-    MODE_IDLE = 0,        // 待机模式
-    MODE_TRACE,           // 循迹模式
-    MODE_OBSTACLE_AVOID,  // 避障模式
-    MODE_BLUETOOTH,       // 蓝牙遥控模式
-    MODE_CRUISE           // 定速巡航模式
+    MODE_IDLE = 0,
+    MODE_TRACE,
+    MODE_OBSTACLE_AVOID,
+    MODE_BLUETOOTH,
+    MODE_CRUISE
 } RunMode_t;
 
-/* ========== 全局状态结构体 ========== */
 typedef struct {
-    RunMode_t mode;       // 当前运行模式
-    float speed_left;     // 左轮速度 (cm/s)
-    float speed_right;    // 右轮速度 (cm/s)
-    float speed_target;   // 目标速度 (cm/s)
-    float battery_volt;   // 电池电压 (V)
-    float pitch;          // 俯仰角 (deg)
-    float roll;           // 横滚角 (deg)
-    float yaw;            // 偏航角 (deg)
-    float distance_front; // 前方距离 (cm)
-    float distance_left;  // 左方距离 (cm)
-    float distance_right; // 右方距离 (cm)
-    uint8_t trace_status; // 循迹传感器状态
-    bool system_ready;    // 系统就绪标志
+    RunMode_t mode;
+    float speed_left;      /* cm/s */
+    float speed_right;     /* cm/s */
+    float speed_target;    /* cm/s */
+    float battery_volt;    /* V，当前未接电池采样，保留占位 */
+    float pitch;           /* deg */
+    float roll;            /* deg */
+    float yaw;             /* deg，当前未做融合 */
+    float distance_front;  /* cm */
+    float distance_left;   /* cm */
+    float distance_right;  /* cm */
+    uint8_t trace_status;
+    bool system_ready;
 } SmartCar_t;
 
-/* 全局状态变量 */
 extern SmartCar_t g_car;
 
-/* ========== 函数声明 ========== */
 void SystemClock_Config(void);
 void Error_Handler(void);
-void SmartCar_Init(void);
-void SmartCar_Update(void);
 void Mode_Switch(RunMode_t new_mode);
 
 #ifdef __cplusplus
